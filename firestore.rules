@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /rooms/{roomId} {
+      // Anyone can read a room (to join or watch)
+      allow read: if true;
+      // Anyone authenticated can create a room
+      allow create: if request.auth != null;
+      // Only room members can update
+      allow update: if request.auth != null
+        && request.auth.uid in resource.data.members;
+
+      match /answers/{uid} {
+        // Anyone in the room can read answers (for scoring)
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.members;
+        // Only write your own answers
+        allow write: if request.auth != null
+          && request.auth.uid == uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "scattergories",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes http-server public -p 8000 -c-1",
+    "emulators": "firebase emulators:start",
+    "deploy": "firebase deploy"
+  }
+}

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scattergories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2340d8,#0e1a5c);--paper:light-dark(#ffffff,#16204a);--ink:light-dark(#141a33,#eef1ff);--soft:light-dark(#5a6386,#a9b2dc);--line:light-dark(#dfe4f5,#2a3672);--sun:#ffd23f;--ok:#1f9d55;--bad:#d93b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:16px}
+h1{font:400 32px/1.05 "Archivo Black",sans-serif;margin:0;letter-spacing:-.5px}
+.meta{font-size:14px;color:#dbe2ff;text-align:right}
+.card{background:var(--paper);border-radius:18px;padding:20px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.card+.card{margin-top:16px}
+h2{font:400 22px/1.1 "Archivo Black",sans-serif;margin:0 0 12px}
+h3{font:400 17px "Archivo Black",sans-serif;margin:16px 0 8px;color:var(--soft)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(--soft)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+textarea{min-height:auto;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button{font:700 16px Archivo,sans-serif;min-height:48px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--sun);color:#141a33;box-shadow:0 4px 0 #c99d00}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #c99d00}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btns button{flex:1 1 140px}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 14px}
+.die{width:112px;height:112px;border-radius:24px;background:#fff;color:#2340d8;display:grid;place-items:center;font:400 72px/1 "Archivo Black",sans-serif;box-shadow:inset 0 -10px 0 #dfe4f5,0 8px 0 rgba(0,0,0,.25);position:relative}
+.die::after{content:"";position:absolute;inset:8px 8px auto auto;width:22px;height:10px;border-radius:6px;background:rgba(255,255,255,.9);filter:blur(1px)}
+.die.spin{animation:roll .12s linear infinite}
+@keyframes roll{50%{transform:rotate(9deg) scale(.94)}}
+.clock{color:#fff}.clock b{display:block;font:400 clamp(40px,12vw,56px)/1 "Archivo Black",sans-serif;font-variant-numeric:tabular-nums}
+.clock span{font-size:14px;color:#dbe2ff}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);width:100%;transition:width 1s linear}
+.clock.low b{color:var(--sun)}
+ol.pad{list-style:none;margin:0;padding:0;counter-reset:n}
+.pad li{counter-increment:n;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:2px solid var(--line)}
+.pad li:last-child{border-bottom:0}
+.pad li::before{content:counter(n);font:400 18px/1.4 "Archivo Black",sans-serif;color:#2340d8;grid-row:span 2}
+:root[data-theme=dark] .pad li::before{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pad li::before{color:var(--sun)}}
+.cat{font-weight:700}
+.pad input{border-width:0 0 2px;border-radius:0;padding:4px 2px;min-height:40px}
+.ans{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ans .w{flex:1 1 0;font-size:17px;overflow-wrap:anywhere}
+.ans .w.empty{color:var(--soft);font-style:italic}
+.tog{min-height:40px;padding:6px 12px;font-size:14px;box-shadow:none;border:2px solid var(--line);background:transparent;color:var(--ink)}
+.tog.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tog.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.pts{font:400 18px "Archivo Black",sans-serif;width:2.2em;text-align:right;white-space:nowrap}
+.flag{font-size:13px;color:var(--bad);width:100%}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:400 22px "Archivo Black",sans-serif;margin-top:14px}
+.big{font:400 clamp(56px,18vw,96px)/1 "Archivo Black",sans-serif;color:#2340d8;margin:6px 0}
+:root[data-theme=dark] .big{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--sun)}}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:8px 4px;border-bottom:2px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600}.chk input{width:24px;min-height:24px}
+.bot{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft);padding-top:4px}.bot .bn{width:5.5em;flex:none;font-weight:700}.bot .w{flex:1 1 auto;overflow-wrap:anywhere}.bot .pts{font-size:15px}
+.w.dup{text-decoration:line-through;text-decoration-thickness:2px}
+.scroll{overflow-x:auto}
+.code{font:400 26px "Archivo Black",sans-serif;letter-spacing:2px}
+.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.die.spin{animation:none}.bar i{transition:none}}
+@media(max-width:420px){.die{width:92px;height:92px;font-size:58px}.row{grid-template-columns:minmax(0,1fr)}}
+/* Online UI */
+.player-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.player-row:last-child{border-bottom:0}
+.p-dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.p-dot.on{background:var(--ok)}
+.p-name{flex:1;font-weight:600}
+.p-host{font-size:12px;background:var(--line);color:var(--soft);padding:2px 7px;border-radius:999px}
+.invite-box{background:var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;word-break:break-all;font-size:14px}
+.invite-box b{display:block;font-size:12px;color:var(--soft);margin-bottom:3px}
+.sp{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--sun);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.ocat{padding:12px 0;border-bottom:2px solid var(--line)}
+.ocat:last-child{border-bottom:0}
+.ocat-name{font-weight:700;font-size:15px;margin-bottom:6px}
+.oans-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.oans-row:last-child{border-bottom:0}
+.oans-who{font-size:13px;font-weight:600;width:5.5em;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oans-who.bot{color:var(--soft)}
+.oans-w{flex:1 1 80px;font-size:16px;overflow-wrap:anywhere}
+.oans-w.empty{color:var(--soft);font-style:italic}
+.oans-w.dup{text-decoration:line-through;text-decoration-thickness:2px}
+.oans-pts{font:400 16px "Archivo Black",sans-serif;width:1.8em;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Scattergories</h1><div class="meta" id="meta"></div></header>
+
+<!-- SETUP -->
+<section id="setup" class="card">
+  <h2>New game</h2>
+  <label for="mode" style="margin-top:0">Play</label>
+  <select id="mode">
+    <option value="online">With friends online</option>
+    <option value="solo">Solo vs computer</option>
+  </select>
+
+  <div id="onlineOpts">
+    <label for="myName">Your name</label>
+    <input id="myName" maxlength="20" autocomplete="off" placeholder="e.g. Alex">
+    <div id="setupErr" class="err hidden"></div>
+    <div class="btns">
+      <button id="createBtn" type="button">Create room</button>
+      <button class="ghost" id="toggleJoinBtn" type="button">Join a room</button>
+    </div>
+    <div id="joinBox" class="hidden" style="margin-top:14px">
+      <label for="joinCode" style="margin-top:0">Room code</label>
+      <div style="display:flex;gap:10px">
+        <input id="joinCode" maxlength="12" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase">
+        <button id="joinBtn" type="button" style="flex:none">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="soloOpts" class="hidden">
+    <div class="row">
+      <div><label for="nbots">Opponents</label><select id="nbots"><option>1</option><option selected>2</option><option>3</option></select></div>
+      <div><label for="skill">Bot skill</label><select id="skill"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Sharp</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="soloRounds">Rounds</label><select id="soloRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label for="soloSecs">Timer</label><select id="soloSecs"><option value="90">1:30</option><option value="120">2:00</option><option value="150">2:30</option><option value="180" selected>3:00</option><option value="240">4:00</option></select></div>
+    </div>
+    <label for="soloCatsrc">Categories</label>
+    <select id="soloCatsrc"><option value="built">Built-in</option><option value="mine">My own cards</option></select>
+    <div id="soloMineBox" class="hidden">
+      <label for="soloMine">One category per line. Every 12 lines is one list.</label>
+      <textarea id="soloMine" rows="6"></textarea>
+      <p class="hint" id="soloMineHint"></p>
+    </div>
+    <label for="soloName">Your name (optional)</label>
+    <input id="soloName" maxlength="20" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="allit"> Bonus point for each extra word starting with the letter</label>
+    <div class="btns"><button id="soloStart" type="button">Start solo game</button></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">How to play</summary>
+      <p class="hint">Roll the letter, fill in one answer per category that starts with it before time runs out. Unique valid answers score 1 point each. Highest total wins.</p>
+    </details>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="lobby" class="card hidden">
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px">
+    <h2 style="margin:0">Room <span id="lobbyCode" class="code"></span></h2>
+    <button class="ghost" id="copyBtn" type="button" style="min-height:34px;padding:4px 12px;font-size:14px">Copy invite link</button>
+  </div>
+  <div class="invite-box hidden" id="inviteBox"><b>Invite link (tap to copy)</b><span id="inviteLink"></span></div>
+  <h3 style="margin-top:14px">Players</h3>
+  <div id="playerList"></div>
+  <!-- Host settings -->
+  <div id="hostSettings" class="hidden">
+    <h3>Settings</h3>
+    <div class="row">
+      <div><label for="lRounds">Rounds</label><select id="lRounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div><label for="lSecs">Timer</label><select id="lSecs"><option value="90">1:30</option><option value="120">2:00</option><option value="150">2:30</option><option value="180" selected>3:00</option><option value="240">4:00</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="lAllit"> Bonus point per extra word starting with the letter</label>
+    <label for="lCatsrc">Categories</label>
+    <select id="lCatsrc"><option value="built">Built-in</option><option value="mine">Host's custom cards</option></select>
+    <div id="lMineBox" class="hidden">
+      <label for="lMine">One per line, every 12 lines = one list</label>
+      <textarea id="lMine" rows="6"></textarea>
+      <p class="hint" id="lMineHint"></p>
+    </div>
+    <div class="row">
+      <div><label for="lBots">Bots</label><select id="lBots"><option value="0" selected>No bots</option><option value="1">1 bot</option><option value="2">2 bots</option><option value="3">3 bots</option></select></div>
+      <div><label for="lSkill">Bot skill</label><select id="lSkill"><option value="0">Easy</option><option value="1" selected>Normal</option><option value="2">Sharp</option></select></div>
+    </div>
+    <div class="btns">
+      <button id="startGameBtn" type="button">Start game</button>
+      <button class="ghost" id="lobbyLeaveBtn" type="button">Leave</button>
+    </div>
+  </div>
+  <div id="guestWait" class="hidden">
+    <p class="hint" style="margin-top:14px">Waiting for the host to start…</p>
+    <div class="btns"><button class="ghost" id="guestLeaveBtn" type="button">Leave</button></div>
+  </div>
+</section>
+
+<!-- READY -->
+<section id="ready" class="card hidden">
+  <h2 id="readyTitle">Round 1</h2>
+  <p class="hint" id="readyHint" style="margin-top:0"></p>
+  <div class="btns">
+    <button id="roll" type="button">Roll the letter</button>
+    <button class="ghost" id="quit1" type="button">End game</button>
+  </div>
+</section>
+
+<!-- PLAY -->
+<div id="stage" class="stage hidden">
+  <div class="die" id="die">?</div>
+  <div class="clock" id="clock"><span id="roundLbl">Round 1</span><b id="time">3:00</b><div class="bar"><i id="bar"></i></div></div>
+</div>
+<section id="play" class="card hidden">
+  <ol class="pad" id="pad"></ol>
+  <div class="btns">
+    <button class="ghost" id="pause" type="button">Pause</button>
+    <button class="ghost" id="stop" type="button">Pens down</button>
+  </div>
+</section>
+
+<!-- SCORE WAIT -->
+<section id="scoreWait" class="card hidden">
+  <h2>Time's up!</h2>
+  <p class="hint"><span class="sp"></span> Collecting answers…</p>
+</section>
+
+<!-- SCORE -->
+<section id="score" class="card hidden">
+  <h2 id="scoreTitle">Score round 1</h2>
+  <p class="hint" id="scoreHint" style="margin-top:0"></p>
+  <div id="soloScore">
+    <ol class="pad" id="spad"></ol>
+    <div class="total"><span>This round</span><span id="rTotal">0</span></div>
+    <div class="btns"><button id="soloNext" type="button">Next round</button></div>
+  </div>
+  <div id="onlineScore" class="hidden">
+    <div id="opad"></div>
+    <div class="btns">
+      <button id="onlineNext" type="button" class="hidden">Finalize round</button>
+      <button class="ghost" id="onlineLeave" type="button">Leave</button>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section id="final" class="card hidden">
+  <h2>Final score</h2>
+  <div class="big" id="fTotal">0</div>
+  <p class="hint" id="fName" style="margin-top:0"></p>
+  <div class="scroll"><table><thead id="fHead"></thead><tbody id="fRows"></tbody></table></div>
+  <div class="btns"><button id="again" type="button">New game</button></div>
+</section>
+</div>
+
+<script type="module">
+import { initializeApp }   from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-app.js';
+import { getAuth, signInAnonymously }
+                            from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-auth.js';
+import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection }
+                            from 'https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore.js';
+
+// ── Firebase config ───────────────────────────────────────────────────────────
+const FB_CONFIG = {
+  apiKey: "AIzaSyDsWapciEB2DEwI3H_WLMWkNI01UB_XEqs",
+  authDomain: "scategories-shadow-momo.firebaseapp.com",
+  projectId: "scategories-shadow-momo",
+  storageBucket: "scategories-shadow-momo.firebasestorage.app",
+  messagingSenderId: "793901646392",
+  appId: "1:793901646392:web:2a6cfabcbfe8879c8d5ccd"
+};
+let fbApp, fbAuth, fbDb;
+function initFB() {
+  if (fbApp) return;
+  fbApp  = initializeApp(FB_CONFIG);
+  fbAuth = getAuth(fbApp);
+  fbDb   = getFirestore(fbApp);
+}
+let myUid = null;
+async function ensureUid() {
+  if (myUid) return;
+  initFB();
+  const cred = await signInAnonymously(fbAuth);
+  myUid = cred.user.uid;
+}
+
+// ── Shared data ───────────────────────────────────────────────────────────────
+const BANK={
+"Fruits":"apple,apricot,avocado,banana,blueberry,blackberry,boysenberry,cherry,coconut,cantaloupe,cranberry,date,dragon fruit,durian,elderberry,fig,feijoa,grape,grapefruit,guava,gooseberry,honeydew,huckleberry,jackfruit,kiwi,kumquat,lemon,lime,lychee,loganberry,mango,mandarin,mulberry,nectarine,orange,olive,papaya,peach,pear,pineapple,plum,pomegranate,persimmon,raspberry,rhubarb,strawberry,starfruit,tangerine,tamarind,watermelon",
+"Vegetables":"artichoke,asparagus,arugula,broccoli,beet,bok choy,carrot,cabbage,cauliflower,celery,corn,cucumber,daikon,eggplant,endive,fennel,garlic,green bean,horseradish,iceberg lettuce,jicama,kale,kohlrabi,leek,lettuce,mushroom,mustard greens,napa cabbage,okra,onion,pea,potato,pumpkin,parsnip,radish,rutabaga,romaine,spinach,squash,sweet potato,turnip,tomato,tomatillo,watercress,wax bean,zucchini",
+"Wild animals":"alligator,antelope,armadillo,bear,badger,bison,cheetah,coyote,cougar,deer,dingo,elephant,elk,emu,fox,ferret,gorilla,giraffe,gazelle,hippo,hyena,hedgehog,ibex,impala,jaguar,jackal,kangaroo,koala,lion,leopard,lynx,moose,meerkat,mongoose,narwhal,newt,ocelot,otter,orangutan,panda,panther,porcupine,raccoon,rhino,reindeer,skunk,squirrel,tiger,tapir,walrus,wolf,wolverine,warthog",
+"Countries":"Argentina,Australia,Austria,Brazil,Belgium,Bolivia,Canada,Chile,China,Denmark,Dominican Republic,Egypt,Ecuador,Ethiopia,France,Finland,Fiji,Germany,Greece,Ghana,Haiti,Hungary,Honduras,India,Ireland,Italy,Iceland,Japan,Jamaica,Jordan,Kenya,Kuwait,Laos,Lebanon,Libya,Mexico,Morocco,Malaysia,Nepal,Norway,Nigeria,Oman,Peru,Poland,Portugal,Russia,Romania,Rwanda,Spain,Sweden,Switzerland,Thailand,Turkey,Tunisia,Wales",
+"US states":"Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Michigan,Minnesota,Nevada,Nebraska,New York,Ohio,Oregon,Oklahoma,Pennsylvania,Rhode Island,South Carolina,Texas,Tennessee,Washington,Wisconsin,Wyoming",
+"Kitchen tools":"apron,baster,blender,bowl,colander,cutting board,can opener,dutch oven,egg timer,funnel,fork,grater,griddle,hand mixer,ice cream scoop,juicer,knife,kettle,ladle,mandoline,measuring cup,mortar,nutcracker,oven mitt,peeler,pot,pan,rolling pin,ramekin,spatula,sieve,skillet,tongs,toaster,whisk,wok",
+"Clothing items":"apron,ascot,blouse,boots,bandana,cardigan,coat,cap,dress,denim jacket,earmuffs,fedora,flip flops,gloves,gown,hoodie,hat,jeans,jacket,jumpsuit,kilt,khakis,leggings,leotard,mittens,miniskirt,necktie,nightgown,overalls,overcoat,pajamas,pants,parka,raincoat,robe,romper,scarf,shirt,skirt,sweater,socks,tuxedo,t-shirt,tank top,windbreaker,waistcoat",
+"Sports":"archery,badminton,baseball,basketball,bowling,boxing,cricket,curling,cycling,darts,diving,equestrian,fencing,football,golf,gymnastics,hockey,handball,ice skating,javelin,judo,karate,kickball,lacrosse,luge,motocross,netball,orienteering,polo,pickleball,racquetball,rowing,rugby,soccer,skiing,surfing,swimming,tennis,triathlon,wrestling,water polo,weightlifting",
+"Desserts":"apple pie,angel food cake,brownie,baklava,banana split,cheesecake,cupcake,cobbler,cannoli,doughnut,danish,eclair,flan,fudge,fruit tart,gelato,gingerbread,hot fudge sundae,ice cream,jello,key lime pie,lemon bars,lava cake,macaron,mousse,meringue,nanaimo bar,oatmeal cookie,pudding,pecan pie,pavlova,panna cotta,rice pudding,red velvet cake,sorbet,shortcake,strudel,tiramisu,trifle,tart,whoopie pie,waffle",
+"Dog breeds":"akita,airedale,beagle,boxer,bulldog,basset hound,chihuahua,collie,corgi,cocker spaniel,dachshund,dalmatian,doberman,english setter,foxhound,french bulldog,golden retriever,great dane,greyhound,husky,irish setter,jack russell,kelpie,labrador,lhasa apso,mastiff,maltese,newfoundland,otterhound,poodle,pug,pomeranian,pit bull,rottweiler,saint bernard,schnauzer,shih tzu,terrier,toy poodle,weimaraner,whippet",
+"Birds":"albatross,blue jay,bluebird,crow,cardinal,canary,condor,dove,duck,eagle,egret,emu,falcon,flamingo,finch,goose,gull,hawk,heron,hummingbird,ibis,jay,kingfisher,kiwi,lark,loon,magpie,macaw,mockingbird,nightingale,nuthatch,owl,ostrich,oriole,parrot,pelican,penguin,pigeon,robin,raven,roadrunner,sparrow,swan,stork,toucan,turkey,warbler,woodpecker,wren",
+"Musical instruments":"accordion,banjo,bagpipes,bass,bongos,cello,clarinet,cymbals,drums,didgeridoo,electric guitar,flute,french horn,guitar,glockenspiel,harp,harmonica,harpsichord,kazoo,keyboard,lute,mandolin,maracas,marimba,oboe,organ,ocarina,piano,piccolo,recorder,saxophone,sitar,tuba,trumpet,trombone,tambourine,triangle,ukulele,violin,viola,whistle,xylophone",
+"Things at a beach":"anchor,beach ball,bucket,boogie board,crab,cooler,driftwood,dune,flip flops,frisbee,goggles,gull,hat,jellyfish,kite,lifeguard,lounge chair,mermaid,net,ocean,pail,pier,rock,sand,sandcastle,seashell,sunscreen,surfboard,towel,tide,umbrella,waves,wetsuit",
+"Car brands":"Audi,Acura,Alfa Romeo,BMW,Buick,Bentley,Cadillac,Chevrolet,Chrysler,Dodge,Ferrari,Ford,Fiat,GMC,Genesis,Honda,Hyundai,Infiniti,Jeep,Jaguar,Kia,Lexus,Lincoln,Land Rover,Mazda,Mercedes,Mini,Mitsubishi,Nissan,Opel,Porsche,Peugeot,Ram,Rolls Royce,Subaru,Saab,Tesla,Toyota,Volvo,Volkswagen",
+"Cities around the world":"Amsterdam,Athens,Atlanta,Berlin,Boston,Barcelona,Cairo,Chicago,Copenhagen,Dublin,Denver,Dallas,Edinburgh,Florence,Frankfurt,Geneva,Glasgow,Houston,Havana,Helsinki,Istanbul,Jakarta,Johannesburg,Kyoto,Kansas City,London,Lisbon,Madrid,Miami,Moscow,Nairobi,New Orleans,Oslo,Orlando,Paris,Prague,Portland,Rome,Rio de Janeiro,Seattle,Sydney,Tokyo,Toronto,Warsaw,Washington",
+"Job titles":"accountant,architect,actor,baker,barber,banker,chef,carpenter,cashier,dentist,doctor,driver,electrician,engineer,editor,farmer,firefighter,florist,gardener,geologist,hairdresser,historian,illustrator,inspector,janitor,judge,journalist,knitter,lawyer,librarian,mechanic,musician,manager,nurse,nanny,optometrist,officer,pilot,plumber,painter,pharmacist,reporter,realtor,scientist,surgeon,teacher,tailor,waiter,welder,writer",
+"Flowers":"azalea,aster,begonia,buttercup,bluebell,carnation,chrysanthemum,crocus,daisy,daffodil,dahlia,edelweiss,forget-me-not,foxglove,gardenia,geranium,gladiolus,hibiscus,hyacinth,hydrangea,iris,jasmine,jonquil,lily,lavender,lilac,lotus,marigold,magnolia,narcissus,orchid,oleander,peony,poppy,petunia,pansy,rose,ranunculus,sunflower,snapdragon,tulip,trillium,wisteria,water lily",
+"Things in a bathroom":"bathtub,bath mat,brush,comb,curtain,deodorant,drain,dental floss,faucet,floss,hair dryer,hamper,lotion,loofah,mirror,mouthwash,nail clippers,plunger,perfume,razor,rubber duck,sink,shower,soap,shampoo,scale,toilet,towel,toothbrush,toothpaste,tissues,tweezers,washcloth",
+"Board or card games":"backgammon,blackjack,bridge,checkers,chess,cribbage,canasta,dominoes,euchre,go fish,gin rummy,go,hearts,kings in the corner,ludo,mancala,mahjong,old maid,pinochle,poker,parcheesi,rummy,risk,solitaire,spades,snakes and ladders,tic tac toe,war",
+"Fish or sea creatures":"anchovy,angelfish,barracuda,bass,clam,cod,crab,catfish,dolphin,eel,flounder,grouper,goldfish,haddock,halibut,herring,jellyfish,krill,lobster,mackerel,manatee,marlin,narwhal,octopus,oyster,orca,perch,piranha,pufferfish,salmon,shark,shrimp,squid,seahorse,starfish,trout,tuna,tilapia,urchin,walrus,whale",
+"Things that fly":"airplane,arrow,bat,bird,balloon,blimp,butterfly,crow,drone,dragonfly,eagle,frisbee,fly,glider,goose,helicopter,hawk,hot air balloon,jet,kite,ladybug,mosquito,moth,owl,parrot,paper airplane,rocket,robin,seagull,spaceship,satellite,wasp",
+"Insects or bugs":"ant,aphid,beetle,bee,butterfly,cricket,cockroach,cicada,dragonfly,earwig,flea,firefly,fly,gnat,grasshopper,hornet,housefly,inchworm,june bug,katydid,ladybug,locust,louse,mosquito,moth,mantis,nit,praying mantis,roach,stink bug,silverfish,termite,tick,wasp,weevil",
+"Pizza toppings":"anchovies,artichoke,arugula,bacon,basil,black olives,chicken,cheese,corn,capers,eggplant,feta,garlic,green peppers,goat cheese,ham,hot honey,jalapenos,kale,meatballs,mushrooms,mozzarella,onions,olives,oregano,pepperoni,pineapple,prosciutto,parmesan,ricotta,red onion,sausage,spinach,salami,tomatoes,tuna",
+"Spices and herbs":"allspice,anise,basil,bay leaf,cinnamon,cumin,cloves,cayenne,cilantro,dill,fennel,garlic powder,ginger,horseradish,juniper,lavender,lemongrass,mint,marjoram,mustard,nutmeg,oregano,onion powder,paprika,parsley,pepper,rosemary,saffron,sage,salt,sesame,thyme,turmeric,tarragon,wasabi",
+"Things in a toolbox":"allen wrench,awl,bolts,box cutter,chisel,clamp,drill,duct tape,electrical tape,file,flashlight,glue,hammer,hacksaw,jigsaw,knife,level,mallet,measuring tape,nails,nuts,pliers,pencil,ruler,screwdriver,screws,saw,sandpaper,tape measure,utility knife,wrench,washers,wire cutters",
+"Snacks":"almonds,animal crackers,beef jerky,brownie,chips,cheese puffs,cookies,crackers,carrots,dried fruit,doritos,energy bar,fruit snacks,granola bar,goldfish,hummus,ice pop,jerky,kettle corn,licorice,mixed nuts,mozzarella sticks,nachos,oreos,olives,pretzels,popcorn,peanuts,pita chips,raisins,rice cakes,string cheese,salsa,trail mix,tortilla chips,wasabi peas",
+"Body parts":"ankle,arm,back,belly,brain,cheek,chin,calf,ear,elbow,eye,eyebrow,finger,foot,forehead,hand,hair,heart,hip,heel,index finger,jaw,knee,knuckle,kidney,leg,lip,lung,mouth,neck,nose,navel,nostril,palm,pinky,rib,shoulder,shin,stomach,thumb,toe,tongue,thigh,wrist,waist",
+"Things in a classroom":"apple,backpack,book,binder,board,calculator,calendar,chalk,clock,crayons,desk,dictionary,eraser,easel,flag,folder,globe,glue,highlighter,homework,index cards,journal,keyboard,laptop,map,marker,notebook,overhead projector,pencil,pen,paper,projector,ruler,scissors,stapler,teacher,textbook,tape,whiteboard",
+"Cheeses":"american,asiago,brie,blue cheese,burrata,cheddar,colby,camembert,cottage cheese,cream cheese,edam,emmental,feta,fontina,gouda,gruyere,goat cheese,halloumi,havarti,jarlsberg,limburger,manchego,mozzarella,muenster,monterey jack,neufchatel,provolone,parmesan,pecorino,pepper jack,ricotta,romano,roquefort,swiss,stilton,string cheese,taleggio,wensleydale",
+"Things you plug in":"air fryer,blender,blow dryer,coffee maker,computer,curling iron,dishwasher,dryer,electric blanket,fan,freezer,fridge,game console,hair dryer,heater,iron,juicer,kettle,lamp,laptop,microwave,mixer,night light,oven,phone charger,printer,radio,refrigerator,speaker,stereo,television,toaster,vacuum,washer,waffle iron",
+"Drinks":"apple juice,beer,bourbon,coffee,cola,cider,cocoa,daiquiri,eggnog,espresso,fruit punch,gin,ginger ale,hot chocolate,horchata,iced tea,juice,kombucha,lemonade,latte,milk,margarita,mojito,milkshake,nectar,orange juice,punch,rum,root beer,smoothie,soda,sangria,tea,tequila,vodka,water,whiskey,wine",
+"Things on a farm":"animals,barn,bull,bale,chicken,cow,corn,combine,donkey,ducks,eggs,fence,field,goat,goose,horse,hay,hen,irrigation,lamb,llama,manure,mule,orchard,ox,pig,pasture,pitchfork,rooster,sheep,silo,stable,scarecrow,tractor,trough,turkey,wagon,wheat,well",
+"Office supplies":"binder,binder clip,calculator,calendar,clipboard,desk,eraser,envelope,folder,file cabinet,glue stick,highlighter,hole punch,ink,index cards,keyboard,label maker,legal pad,marker,mouse pad,notepad,notebook,paper clip,pen,pencil,printer,post-it notes,rubber band,ruler,scissors,stapler,sticky notes,tape,thumbtack,whiteout",
+"Hobbies":"archery,astronomy,baking,birdwatching,bowling,camping,crochet,cooking,cycling,dancing,drawing,embroidery,fishing,gardening,golf,hiking,hunting,ice skating,juggling,jigsaw puzzles,knitting,kayaking,lego,metal detecting,model trains,needlepoint,origami,painting,photography,pottery,quilting,reading,running,sewing,skiing,surfing,stamp collecting,woodworking,writing",
+"Weather words":"avalanche,blizzard,breeze,cloudy,cyclone,cold,drizzle,downpour,drought,flood,fog,frost,gale,gust,hail,heat wave,humid,hurricane,ice storm,lightning,mist,monsoon,muggy,overcast,precipitation,rain,rainbow,sleet,snow,sunny,storm,thunder,tornado,typhoon,warm,windy,whiteout",
+"Things in the sky":"airplane,asteroid,bird,balloon,blimp,cloud,comet,constellation,drone,eclipse,falcon,galaxy,helicopter,hawk,jet,kite,lightning,moon,meteor,milky way,northern lights,orion,planet,rainbow,rocket,satellite,sun,star,storm,thunderclouds,ufo,venus",
+"Toys":"action figure,ball,blocks,board game,bubbles,crayons,doll,dollhouse,etch a sketch,frisbee,go-kart,hula hoop,jump rope,jack in the box,kite,lego,marbles,magic 8 ball,nerf gun,pogo stick,puzzle,play-doh,rubik's cube,rocking horse,robot,slinky,skateboard,stuffed animal,scooter,teddy bear,top,toy car,train set,water gun,wagon,yo-yo",
+"Things in a forest":"acorn,ant,bark,bear,branch,berries,birch,cabin,creek,deer,dirt,elk,fern,fox,fungus,grass,hiker,hawk,ivy,insects,leaves,log,moss,mushroom,maple,needles,nest,owl,oak,pine,pinecone,rabbit,river,squirrel,stump,stream,tree,trail,twig,wolf,woodpecker",
+"Breakfast foods":"avocado toast,bacon,bagel,banana,biscuits,cereal,croissant,coffee,crepes,danish,doughnut,eggs,eggs benedict,english muffin,french toast,frittata,granola,grits,grapefruit,hash browns,ham,huevos rancheros,juice,jam,kippers,muffin,milk,oatmeal,omelette,orange juice,pancakes,porridge,quiche,raisin bran,sausage,scone,scrambled eggs,toast,waffles",
+"Things that are round":"apple,ball,bagel,button,bubble,clock,coin,cookie,donut,dime,earth,eyeball,frisbee,globe,grape,hoop,hubcap,lid,marble,moon,nickel,orange,olive,pizza,plate,penny,pearl,quarter,ring,record,sun,steering wheel,tire,tortilla,wheel,wreath",
+"Halloween costumes":"alien,angel,astronaut,bat,butterfly,black cat,clown,cowboy,cheerleader,devil,dinosaur,doctor,elf,fairy,firefighter,ghost,ghoul,gorilla,hippie,hot dog,insect,jester,knight,king,lion,lumberjack,mummy,mermaid,monster,ninja,nurse,owl,pirate,princess,pumpkin,robot,ringmaster,skeleton,superhero,scarecrow,tiger,vampire,witch,werewolf,wizard,zombie",
+"Ways to get around":"airplane,ambulance,bicycle,bus,boat,canoe,car,cable car,ferry,golf cart,helicopter,horse,hot air balloon,jet ski,jeep,kayak,limo,moped,motorcycle,monorail,on foot,pedicab,rowboat,rickshaw,scooter,skateboard,subway,sailboat,taxi,train,tram,trolley,truck,van,wagon,walking",
+"Things in a hospital":"ambulance,bandage,bed,blood,cast,crutches,cafeteria,doctor,defibrillator,elevator,emergency room,flowers,gown,gloves,gurney,heart monitor,iv,intensive care,lab,mask,medicine,nurse,needle,operating room,oxygen,patient,pharmacy,pills,scalpel,stethoscope,syringe,stretcher,thermometer,tray,x-ray,waiting room,wheelchair",
+"Things at a party":"appetizers,balloons,banner,beer,cake,candles,confetti,cups,chips,dancing,decorations,dip,drinks,friends,games,gifts,guests,hats,host,ice,invitations,juice,karaoke,lights,music,napkins,noisemakers,piñata,pizza,plates,presents,punch,ribbon,snacks,speakers,streamers,toast,wine",
+"Things that are cold":"antarctica,arctic,air conditioning,blizzard,cooler,freezer,frost,frozen yogurt,fridge,glacier,hail,ice,icicle,ice cream,iceberg,iced tea,igloo,lemonade,milkshake,north pole,polar bear,popsicle,penguin,refrigerator,sleet,snow,snowman,slushie,sorbet,winter,water",
+"Colors":"amber,aqua,azure,beige,black,blue,brown,burgundy,coral,cyan,charcoal,crimson,denim,emerald,fuchsia,gold,gray,green,hot pink,indigo,ivory,jade,khaki,lavender,lime,lilac,magenta,maroon,mauve,navy,olive,orange,purple,pink,peach,red,rose,rust,silver,salmon,scarlet,teal,tan,turquoise,violet,white",
+"Furniture":"armchair,armoire,bed,bench,bookcase,bunk bed,cabinet,chair,couch,cradle,crib,desk,dresser,dining table,end table,futon,footstool,gliding chair,hammock,hutch,island,jewelry box,kitchen table,loveseat,lamp,mattress,nightstand,ottoman,piano bench,recliner,rocking chair,sofa,stool,sectional,table,tv stand,vanity,wardrobe,workbench",
+"First names":"Alice,Adam,Amy,Ben,Beth,Carlos,Claire,David,Diana,Emma,Ethan,Frank,Fiona,Grace,George,Henry,Hannah,Ian,Isabel,Jack,Julia,Kevin,Kate,Liam,Lucy,Mia,Max,Noah,Nora,Oliver,Olivia,Peter,Paige,Rachel,Ryan,Sam,Sophie,Tom,Tara,Walter,Wendy",
+"Ice cream flavors":"almond,butter pecan,birthday cake,banana,coffee,chocolate,cookie dough,cookies and cream,cherry,dulce de leche,eggnog,french vanilla,fudge ripple,green tea,gingerbread,hazelnut,honey lavender,irish cream,java chip,key lime,lemon,mint chip,mango,moose tracks,neapolitan,orange sherbet,pistachio,peach,peanut butter,pumpkin,rocky road,rum raisin,raspberry,strawberry,salted caramel,toffee,tutti frutti,vanilla,watermelon",
+"Things in a garage":"air compressor,bicycle,boxes,broom,car,cooler,drill,dust pan,extension cord,fishing pole,freezer,garden hose,golf clubs,hammer,helmet,jumper cables,ladder,lawn mower,motor oil,nails,oil can,paint,pliers,rake,shovel,skis,saw,tires,toolbox,tarp,wrench,workbench,wheelbarrow"
+};
+const CATS=["Things in a junk drawer","Breakfast foods","Things with wheels","Board or card games","Words you'd shout","Things at a beach","Famous landmarks","Kinds of soup","Things that are sticky","Reasons to be late","Things in a hospital","TV shows","Pizza toppings","Things you plug in","Wild animals","Musicians or bands","Things that fly","Vegetables","Things made of wood","Job titles","Cities in Europe","Things in a garage","Excuses for homework","Spices and herbs","Things that bounce","Sports teams","Things you can fold","Desserts","Car brands","Bad gifts","Things in a fridge","Fictional villains","Ways to say hello","Things with buttons","Rivers","Card or casino terms","Things at a wedding","Hobbies","Things that smell good","Things that smell bad","Clothing items","Weather words","Things at a campsite","Movie titles","Things you'd find in space","Kitchen tools","Video games","Halloween costumes","Things that are round","Dog breeds","Things in a classroom","Fruits","Things you do on vacation","Insects or bugs","Celebrities","Things in a toolbox","Snacks","Things that are cold","Countries","Fears","Things in a bathroom","Cocktails or drinks","Musical instruments","Things kids collect","Brand names","Things at a zoo","Bodies of water","Cartoon shows","Things you shouldn't touch","Superpowers","Things at an airport","Cheeses","Things you sit on","Book titles","Things on a farm","Office supplies","Things that are loud","Fish or sea creatures","Holidays","Breakfast cereals","Things in a purse or wallet","School subjects","Things that are fast","Flowers","Things at a party","Things in a city","Famous athletes","Things with a screen","Pasta shapes","Things you can climb","Gifts under $20","Things in the sky","US states","Ice cream flavors","Things you recycle","Things that grow","Words with double letters","Nicknames","Restaurants or chains","Things you lose","Birds","Things in a museum","Pet names","Things you wear on your head","Sandwiches","Things in a park","Dances","Things that are soft","Mountains or ranges","Ways to get around","Things you hang on a wall","Things that sparkle","Foods eaten with your hands","Things in a hotel room","Tools or gadgets","Things at a concert","Toys","Things that open and close","Things you're allergic to","Famous scientists","Things in a forest","Words that end in -y","Fast food items","Things you'd yell at a ref","Apps or websites","Things on a menu"];
+const LETTERS = "ABCDEFGHIJKLMNOPRSTW".split("");
+const PER = 12;
+const BOT_NAMES = ["Rusty","Mabel","Ziggy","Pickles","Dot","Gus","Juniper","Waffles","Nell","Biscuit","Otto","Clementine","Moxie","Fig"];
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+const $  = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hash = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^= h >>> 16) >>> 0; }; };
+const rng  = seed => { let a = hash(seed)(); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wordList = "ACE BAY CUP DEN ELF FIG GUM HAT INK JAM KEY LOG MAP NUT OAK PIG RUG SUN TOY WAX".split(" ");
+const newCode = () => wordList[Math.floor(Math.random() * wordList.length)] + (10 + Math.floor(Math.random() * 90));
+const nrm = w => w.trim().toLowerCase().replace(/^(the|an|a)\s+/, "").replace(/[^a-z0-9]/g, "").replace(/s$/, "");
+const lev = (a, b) => { const m = a.length, n = b.length; let d = Array.from({length: n+1}, (_, j) => j); for (let i = 1; i <= m; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j]+1, d[j-1]+1, prev+(a[i-1]===b[j-1]?0:1)); prev = t; } } return d[n]; };
+const stem = w => nrm(w).replace(/(es|ed|s|d)$/, "");
+function same(a, b) { const x = nrm(a), y = nrm(b); if (!x || !y) return false; if (x === y || stem(a) === stem(b)) return true; const L = Math.min(x.length, y.length); const d = lev(x, y); return (L >= 5 && d <= 1) || (L >= 9 && d <= 2); }
+function startsOk(w, L) { const t = w.trim().toLowerCase().replace(/^(the|an|a)\s+/, "").replace(/^[^a-z0-9]+/, ""); return t.length > 0 && t[0] === L.toLowerCase(); }
+function autoPoints(w, L, ok, allit) { if (!ok || !w.trim()) return 0; if (!allit) return 1; const ws = w.trim().toLowerCase().replace(/^(the|an|a)\s+/, "").split(/\s+/).filter(x => x && x[0] === L.toLowerCase()); return Math.max(1, ws.length); }
+const parseMine = t => t.split(/\n/).map(x => x.replace(/^\s*\d+[.)]?\s*/, "").trim()).filter(Boolean);
+function plan(code, rounds, mine) {
+  const r1 = rng("L|" + code), r2 = rng("C|" + code);
+  const L = shuffle(LETTERS, r1);
+  const mk = (letter, cats, list) => ({letter, cats, list});
+  if (mine && mine.length >= PER) {
+    const lists = []; for (let i = 0; i + PER <= mine.length; i += PER) lists.push(mine.slice(i, i + PER));
+    const order = shuffle(lists.map((_, i) => i), r2);
+    return Array.from({length: rounds}, (_, i) => { const n = order[i % order.length]; return mk(L[i % L.length], lists[n], n+1); });
+  }
+  const C = shuffle(CATS, r2).concat(shuffle(CATS, r2));
+  return Array.from({length: rounds}, (_, i) => mk(L[i % L.length], C.slice((i * PER) % CATS.length, (i * PER) % CATS.length + PER)));
+}
+const bankKey = c => { const k = c.toLowerCase().replace(/[^a-z ]/g, "").trim(); return Object.keys(BANK).find(b => b.toLowerCase() === k); };
+function computeBotAnswers(R, ri, code, bots, skill) {
+  const chance = [.6,.85,.97][skill], own = [.6,.85,1][skill], other = [.3,.4,.5][skill], curve = [2.5,1.6,1][skill], nb = bots.length;
+  const u = k => hash(k)() / 4294967296;
+  return bots.map((b, bi) => {
+    const r = rng(`B|${code}|${ri}|${bi}`);
+    return R.cats.map(c => {
+      const home = w => Math.floor(u(`H|${code}|${w}`) * nb) === bi;
+      const opts = (BANK[bankKey(c)] || "").split(",").filter(w => startsOk(w, R.letter) && u(`K|${code}|${bi}|${w}`) < (home(w) ? own : other));
+      if (!opts.length || r() > chance) return "";
+      const mine2 = opts.filter(home), pool = mine2.length ? mine2 : opts;
+      const w = pool[Math.floor(Math.pow(r(), curve) * pool.length)];
+      return w[0].toUpperCase() + w.slice(1);
+    });
+  });
+}
+
+// ── Sound ─────────────────────────────────────────────────────────────────────
+let ac = null;
+const beep = (f=660, d=.15, n=1) => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); for (let i = 0; i < n; i++) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; o.connect(g); g.connect(ac.destination); const t = ac.currentTime + i * (d + .08); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.start(t); o.stop(t + d); } } catch(e) {} };
+
+// ── View management ───────────────────────────────────────────────────────────
+const VIEWS = ["setup","lobby","ready","stage","play","scoreWait","score","final"];
+function show(...v) { VIEWS.forEach(x => $(x).classList.toggle("hidden", !v.includes(x))); }
+
+// ── SOLO MODE ─────────────────────────────────────────────────────────────────
+let S = null;
+const saveS = () => { try { localStorage.setItem("sc-state", JSON.stringify(S)); } catch(e) {} };
+const loadS = () => { try { return JSON.parse(localStorage.getItem("sc-state")); } catch(e) { return null; } };
+function soloMeta() {
+  if (!S) { $("meta").innerHTML = ""; return; }
+  const myT = S.rounds.reduce((a, r) => a + r.points, 0);
+  $("meta").innerHTML = `You <b>${myT}</b>${S.bots.map((b, i) => ` · ${esc(b)} ${S.rounds.reduce((a, r) => a + (r.botPts ? r.botPts[i] : 0), 0)}`).join("")}`;
+}
+function cur() { return S.rounds[S.idx]; }
+function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+
+let tick = null;
+function runClock(endAtMs, totalSecs) {
+  clearInterval(tick);
+  const upd = () => {
+    const left = (S && S.paused) ? S.left : (endAtMs - Date.now()) / 1000;
+    $("time").textContent = fmt(left);
+    $("bar").style.width = Math.max(0, left / totalSecs * 100) + "%";
+    $("clock").classList.toggle("low", left <= 15);
+    if (!(S && S.paused) && left <= 10 && left > 0 && Math.ceil(left) !== (S && S.lastBeep)) { if (S) S.lastBeep = Math.ceil(left); beep(880, .06); }
+    if (!(S && S.paused) && left <= 0) { clearInterval(tick); beep(440, .35, 3); timerDone(); }
+  };
+  upd(); tick = setInterval(upd, 250);
+}
+function timerDone() {
+  if (O && O.roomId) onlineTimerExpired();
+  else soloToScore();
+}
+
+function soloToReady() {
+  S.phase = "ready"; saveS(); soloMeta();
+  $("readyTitle").textContent = `Round ${S.idx + 1} of ${S.rounds.length}` + (cur().list ? ` · List ${cur().list}` : "");
+  $("readyHint").textContent = "When everyone's ready, roll at the same time. Your timer starts as soon as the letter lands.";
+  $("roll").classList.remove("hidden");
+  $("quit1").textContent = "End game";
+  show("ready");
+}
+function renderPad(cats, letter, savedAnswers) {
+  $("pad").innerHTML = cats.map((c, i) => `<li><span class="cat">${esc(c)}</span><input id="a${i}" data-i="${i}" autocomplete="off" autocapitalize="words" enterkeyhint="next" value="${esc(savedAnswers ? savedAnswers[i] || "" : (cur() ? cur().answers[i] : ""))}"></li>`).join("");
+  $("die").textContent = letter;
+}
+function soloRoll() {
+  beep(520, .05);
+  const R = cur(), die = $("die");
+  show("stage"); die.classList.add("spin"); $("time").textContent = fmt(S.secs); $("bar").style.width = "100%";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n = 0;
+  const spin = setInterval(() => {
+    die.textContent = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    if (++n > 12 || reduce) {
+      clearInterval(spin); die.classList.remove("spin");
+      renderPad(R.cats, R.letter, R.answers); beep(760, .2);
+      S.phase = "play"; S.paused = false; S.endAt = Date.now() + S.secs * 1000; saveS();
+      show("stage", "play"); runClock(S.endAt, S.secs);
+      $("pause").textContent = "Pause"; $("roundLbl").textContent = `Round ${S.idx + 1} of ${S.rounds.length}`;
+    }
+  }, 90);
+}
+function soloDupOf(i, p) {
+  const R = cur(), all = [{n:"You", w:R.answers[i], p:-1}].concat(S.bots.map((b, bi) => ({n:b, w:R.bots[bi][i], p:bi})));
+  const me = all.find(x => x.p === p); if (!me || !me.w.trim()) return [];
+  return all.filter(x => x.p !== p && x.w.trim() && same(me.w, x.w)).map(x => x.n);
+}
+function soloToScore() {
+  clearInterval(tick);
+  const R = cur();
+  R.cats.forEach((_, i) => { const el = $("a" + i); if (el) R.answers[i] = el.value; });
+  if (!R.bots) R.bots = computeBotAnswers(R, S.idx, S.code, S.bots.map(n => n), S.skill);
+  if (!R.marks) R.marks = R.answers.map((a, i) => a.trim() !== "" && startsOk(a, R.letter) && !soloDupOf(i, -1).length);
+  S.phase = "score"; saveS(); renderSoloScore(); show("score"); window.scrollTo(0, 0);
+}
+function renderSoloScore() {
+  const R = cur();
+  $("scoreTitle").textContent = `Score round ${S.idx + 1} · letter ${R.letter}`;
+  $("scoreHint").textContent = "Tap ✗ on answers that don't fit or that a bot matched.";
+  $("soloScore").classList.remove("hidden"); $("onlineScore").classList.add("hidden");
+  let tot = 0; const bp = S.bots.map(() => 0);
+  $("spad").innerHTML = R.cats.map((c, i) => {
+    const a = R.answers[i], has = a.trim() !== "", so = startsOk(a, R.letter), ok = R.marks[i];
+    const d = soloDupOf(i, -1);
+    const p = has ? autoPoints(a, R.letter, ok && !d.length, S.allit) : 0; tot += p;
+    const bots = S.bots.map((b, bi) => { const w = R.bots[bi][i], bd = soloDupOf(i, bi).length > 0, q = w ? (bd ? 0 : autoPoints(w, R.letter, true, S.allit)) : 0; bp[bi] += q; return `<div class="bot"><span class="bn">${esc(b)}</span><span class="w ${w?"":"empty"} ${bd?"dup":""}">${w?esc(w):"blank"}</span><span class="pts">${q}</span></div>`; }).join("");
+    const flags = [has && !so ? `Doesn't start with ${R.letter}` : "", d.length ? `Same as ${d.join(", ")}` : ""].filter(Boolean).join(" · ");
+    return `<li><span class="cat">${esc(c)}</span><div><div class="ans"><span class="w ${has?"":"empty"} ${d.length?"dup":""}">${has?esc(a):"no answer"}</span>${has&&!d.length?`<button class="tog ok ${ok?"on":""}" data-i="${i}" data-v="1" type="button">✓</button><button class="tog bad ${ok?"":"on"}" data-i="${i}" data-v="0" type="button">✗</button>`:""}<span class="pts">${p}</span>${flags?`<span class="flag">${esc(flags)}</span>`:""}</div>${bots}</div></li>`;
+  }).join("");
+  R.points = tot; R.botPts = bp;
+  $("rTotal").textContent = `${tot} · ${S.bots.map((b, bi) => `${b} ${bp[bi]}`).join(" · ")}`;
+  saveS(); soloMeta();
+  $("soloNext").textContent = S.idx + 1 < S.rounds.length ? "Next round" : "See final score";
+}
+function soloToFinal() {
+  S.phase = "final"; saveS(); soloMeta();
+  const played = S.rounds.filter(r => r.marks);
+  const myT = S.rounds.reduce((a, r) => a + r.points, 0);
+  const ppl = [{n: S.name || "You", t: myT, rs: played.map(r => r.points)}]
+    .concat(S.bots.map((b, i) => ({n: b, t: S.rounds.reduce((a, r) => a + (r.botPts ? r.botPts[i] : 0), 0), rs: played.map(r => r.botPts ? r.botPts[i] : 0)})))
+    .sort((x, y) => y.t - x.t);
+  const top = ppl[0].t, winners = ppl.filter(p => p.t === top);
+  $("fHead").innerHTML = `<tr><th>Player</th>${played.map(r => `<th class="n">${esc(r.letter)}</th>`).join("")}<th class="n">Total</th></tr>`;
+  $("fTotal").textContent = myT;
+  $("fName").textContent = winners.length > 1 ? `Tie: ${winners.map(w => w.n).join(" and ")}` : (winners[0].n === (S.name || "You") ? "You win!" : `${winners[0].n} wins this time`);
+  $("fRows").innerHTML = ppl.map(p => `<tr><td>${esc(p.n)}</td>${p.rs.map(x => `<td class="n">${x}</td>`).join("")}<td class="n"><b>${p.t}</b></td></tr>`).join("");
+  show("final");
+}
+
+// ── ONLINE MODE ───────────────────────────────────────────────────────────────
+let O = null;       // { roomId, myName, isHost, unsub, roundPlan, myAnswers }
+let liveRoom = null;
+let answerSaveTimer = null;
+
+async function createRoom() {
+  const name = $("myName").value.trim();
+  if (!name) { showErr("Enter your name first."); return; }
+  $("createBtn").disabled = true;
+  try {
+    await ensureUid();
+    const roomId = newCode();
+    await setDoc(doc(fbDb, "rooms", roomId), {
+      hostId: myUid,
+      phase: "lobby",
+      config: { rounds: 3, secs: 180, allit: false, catsrc: "built", mine: "" },
+      numBots: 0, botSkill: 1,
+      roundIdx: 0, round: null,
+      members: { [myUid]: { name, online: true } },
+      botNames: [],
+      scoring: null,
+      roundHistory: {}
+    });
+    O = { roomId, myName: name, isHost: true, unsub: null, roundPlan: null, myAnswers: {} };
+    attachRoomListener(roomId);
+  } catch(e) {
+    showErr("Could not create room: " + e.message);
+  }
+  $("createBtn").disabled = false;
+}
+
+async function joinRoom() {
+  const name = $("myName").value.trim();
+  const code = $("joinCode").value.trim().toUpperCase().replace(/\s+/g, "");
+  if (!name) { showErr("Enter your name first."); return; }
+  if (!code) { showErr("Enter a room code."); return; }
+  $("joinBtn").disabled = true;
+  try {
+    await ensureUid();
+    const snap = await getDoc(doc(fbDb, "rooms", code));
+    if (!snap.exists()) { showErr("Room not found. Check the code."); $("joinBtn").disabled = false; return; }
+    if (snap.data().phase === "final") { showErr("That game is already over."); $("joinBtn").disabled = false; return; }
+    await updateDoc(doc(fbDb, "rooms", code), { [`members.${myUid}`]: { name, online: true } });
+    O = { roomId: code, myName: name, isHost: false, unsub: null, roundPlan: null, myAnswers: {} };
+    attachRoomListener(code);
+  } catch(e) {
+    showErr("Could not join: " + e.message);
+  }
+  $("joinBtn").disabled = false;
+}
+
+function attachRoomListener(roomId) {
+  if (O.unsub) O.unsub();
+  O.unsub = onSnapshot(doc(fbDb, "rooms", roomId), snap => {
+    if (!snap.exists()) return;
+    liveRoom = snap.data();
+    // Keep online status fresh
+    updateDoc(doc(fbDb, "rooms", roomId), { [`members.${myUid}.online`]: true }).catch(() => {});
+    O.isHost = liveRoom.hostId === myUid;
+    onRoomChange(liveRoom);
+  }, err => console.error(err));
+}
+
+let collectingAnswers = false;
+function onRoomChange(room) {
+  const ph = room.phase;
+  if (ph === "lobby") {
+    renderLobby(room);
+  } else if (ph === "ready") {
+    // Rebuild round plan if needed
+    if (!O.roundPlan) rebuildPlan(room);
+    renderOnlineReady(room);
+  } else if (ph === "playing") {
+    if (!O.roundPlan) rebuildPlan(room);
+    renderOnlinePlaying(room);
+  } else if (ph === "scoring") {
+    if (room.scoring) {
+      collectingAnswers = false;
+      renderOnlineScore(room);
+    } else if (O.isHost && !collectingAnswers) {
+      collectingAnswers = true;
+      show("scoreWait");
+      collectAndScore(room);
+    } else {
+      show("scoreWait");
+    }
+  } else if (ph === "final") {
+    renderOnlineFinal(room);
+  }
+  // Update meta
+  if (room.members?.[myUid]) {
+    const sc = Object.values(room.roundHistory || {}).reduce((a, h) => a + (h[myUid] || 0), 0);
+    $("meta").innerHTML = `${esc(room.members[myUid].name)} <b>${sc}</b>`;
+  }
+}
+
+function rebuildPlan(room) {
+  const cfg = room.config || {};
+  const mine = cfg.catsrc === "mine" ? parseMine(cfg.mine || "") : null;
+  O.roundPlan = plan(O.roomId, cfg.rounds || 3, mine);
+}
+
+function renderLobby(room) {
+  show("lobby");
+  $("lobbyCode").textContent = O.roomId;
+  const link = window.location.origin + window.location.pathname + "?room=" + O.roomId;
+  $("inviteLink").textContent = link;
+
+  const members = Object.entries(room.members || {});
+  $("playerList").innerHTML = members.map(([uid, m]) =>
+    `<div class="player-row"><div class="p-dot ${m.online?"on":""}"></div><div class="p-name">${esc(m.name)}</div>${uid===room.hostId?'<span class="p-host">host</span>':''}</div>`
+  ).join("");
+
+  if (O.isHost) {
+    $("hostSettings").classList.remove("hidden");
+    $("guestWait").classList.add("hidden");
+    // Sync settings from room
+    const cfg = room.config || {};
+    if (cfg.rounds) $("lRounds").value = cfg.rounds;
+    if (cfg.secs) $("lSecs").value = cfg.secs;
+    $("lAllit").checked = !!cfg.allit;
+    if (cfg.catsrc) $("lCatsrc").value = cfg.catsrc;
+    if (cfg.mine) $("lMine").value = cfg.mine;
+    if (room.numBots != null) $("lBots").value = room.numBots;
+    if (room.botSkill != null) $("lSkill").value = room.botSkill;
+    syncLobbyMine();
+  } else {
+    $("hostSettings").classList.add("hidden");
+    $("guestWait").classList.remove("hidden");
+  }
+}
+
+async function hostStartGame() {
+  if (!O.isHost) return;
+  const cfg = { rounds: +$("lRounds").value, secs: +$("lSecs").value, allit: $("lAllit").checked, catsrc: $("lCatsrc").value, mine: $("lCatsrc").value === "mine" ? $("lMine").value : "" };
+  const numBots = +$("lBots").value, botSkill = +$("lSkill").value;
+  const mine = cfg.catsrc === "mine" ? parseMine(cfg.mine) : null;
+  O.roundPlan = plan(O.roomId, cfg.rounds, mine);
+  const botNames = shuffle(BOT_NAMES, rng("BN|" + O.roomId)).slice(0, numBots);
+  await updateDoc(doc(fbDb, "rooms", O.roomId), {
+    phase: "ready", config: cfg, numBots, botSkill, botNames,
+    roundIdx: 0, scoring: null, round: null, roundHistory: {}
+  });
+}
+
+function renderOnlineReady(room) {
+  const ri = room.roundIdx || 0;
+  const totalRounds = room.config?.rounds || 3;
+  $("readyTitle").textContent = `Round ${ri + 1} of ${totalRounds}`;
+  if (O.isHost) {
+    $("readyHint").textContent = "Everyone can see this screen. Roll when everyone's ready.";
+    $("roll").classList.remove("hidden");
+  } else {
+    $("readyHint").textContent = "Waiting for the host to roll the letter…";
+    $("roll").classList.add("hidden");
+  }
+  $("quit1").textContent = "End game";
+  show("ready");
+}
+
+async function hostRoll() {
+  if (!O.isHost || !liveRoom || liveRoom.phase !== "ready") return;
+  beep(520, .05);
+  const ri = liveRoom.roundIdx || 0;
+  if (!O.roundPlan) rebuildPlan(liveRoom);
+  const R = O.roundPlan[ri];
+  const secs = liveRoom.config?.secs || 180;
+  show("stage", "ready");
+  $("die").classList.add("spin");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n = 0;
+  const spin = setInterval(async () => {
+    $("die").textContent = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    if (++n > 12 || reduce) {
+      clearInterval(spin);
+      $("die").classList.remove("spin");
+      $("die").textContent = R.letter;
+      beep(760, .2);
+      const endAt = new Date(Date.now() + secs * 1000);
+      await updateDoc(doc(fbDb, "rooms", O.roomId), {
+        phase: "playing",
+        round: { letter: R.letter, cats: R.cats, endAt, secs }
+      });
+    }
+  }, 90);
+}
+
+let currentOnlineRoundIdx = -1;
+function renderOnlinePlaying(room) {
+  const R = room.round;
+  if (!R) return;
+  const ri = room.roundIdx || 0;
+  const secs = R.secs || room.config?.secs || 180;
+  const endAtMs = R.endAt?.toMillis ? R.endAt.toMillis() : new Date(R.endAt).getTime();
+
+  if (currentOnlineRoundIdx !== ri) {
+    currentOnlineRoundIdx = ri;
+    clearInterval(tick);
+    const saved = O.myAnswers[ri] || Array(R.cats.length).fill("");
+    // Null out S to avoid solo-mode clock interactions
+    S = null;
+    $("roundLbl").textContent = `Round ${ri + 1} of ${room.config?.rounds || 3}`;
+    renderPad(R.cats, R.letter, saved);
+    $("pause").textContent = "Pause";
+    $("pause").disabled = true; // No pause in online mode
+    show("stage", "play");
+  }
+  runClock(endAtMs, secs);
+}
+
+function saveAnswersNow(ri) {
+  const inputs = $("pad").querySelectorAll("input[data-i]");
+  const ans = Array(inputs.length).fill("");
+  inputs.forEach(el => ans[+el.dataset.i] = el.value);
+  O.myAnswers[ri] = ans;
+  if (!myUid || !O.roomId) return;
+  setDoc(doc(fbDb, "rooms", O.roomId, "answers", myUid), { [`round_${ri}`]: ans }, { merge: true }).catch(() => {});
+}
+
+function onlineTimerExpired() {
+  const ri = liveRoom?.roundIdx || 0;
+  saveAnswersNow(ri);
+  if (O.isHost) {
+    updateDoc(doc(fbDb, "rooms", O.roomId), { phase: "scoring" }).catch(console.error);
+  } else {
+    show("scoreWait");
+  }
+}
+
+async function collectAndScore(room) {
+  const ri = room.roundIdx || 0;
+  const R = O.roundPlan ? O.roundPlan[ri] : null;
+  if (!R) { collectingAnswers = false; return; }
+  const uids = Object.keys(room.members || {});
+  const answersMap = {};
+  for (const uid of uids) {
+    try {
+      const snap = await getDoc(doc(fbDb, "rooms", O.roomId, "answers", uid));
+      answersMap[uid] = snap.exists() ? (snap.data()[`round_${ri}`] || Array(R.cats.length).fill("")) : Array(R.cats.length).fill("");
+    } catch { answersMap[uid] = Array(R.cats.length).fill(""); }
+  }
+  // Ensure host's latest answers are included
+  if (O.myAnswers[ri]) answersMap[myUid] = O.myAnswers[ri];
+
+  const bots = room.botNames || [];
+  const botAns = computeBotAnswers(R, ri, O.roomId, bots, room.botSkill || 1);
+
+  // Auto-marks: starts with letter, not duplicate
+  const marks = {};
+  for (const uid of uids) {
+    marks[uid] = (answersMap[uid] || []).map((a, ci) => {
+      if (!a.trim() || !startsOk(a, R.letter)) return false;
+      const dup = uids.some(u2 => u2 !== uid && answersMap[u2]?.[ci]?.trim() && same(a, answersMap[u2][ci])) ||
+                  bots.some((_, bi) => botAns[bi]?.[ci]?.trim() && same(a, botAns[bi][ci]));
+      return !dup;
+    });
+  }
+  const botMarks = bots.map((_, bi) => R.cats.map((_, ci) => {
+    const w = botAns[bi][ci];
+    if (!w?.trim() || !startsOk(w, R.letter)) return false;
+    const dup = uids.some(u => answersMap[u]?.[ci]?.trim() && same(w, answersMap[u][ci])) ||
+                bots.some((_, bi2) => bi2 !== bi && botAns[bi2]?.[ci]?.trim() && same(w, botAns[bi2][ci]));
+    return !dup;
+  }));
+
+  await updateDoc(doc(fbDb, "rooms", O.roomId), {
+    scoring: { answers: answersMap, botAnswers: botAns, botMarks, marks }
+  });
+  collectingAnswers = false;
+}
+
+function renderOnlineScore(room) {
+  const ri = room.roundIdx || 0;
+  const R = O.roundPlan ? O.roundPlan[ri] : null;
+  const sc = room.scoring;
+  if (!R || !sc) return;
+  const totalRounds = room.config?.rounds || 3;
+  const allit = room.config?.allit || false;
+  const members = Object.entries(room.members || {});
+  const bots = room.botNames || [];
+
+  $("scoreTitle").textContent = `Round ${ri + 1} · letter ${R.letter}`;
+  $("scoreHint").textContent = "Toggle ✓/✗ on any answer. Changes sync to everyone. Host finalizes when done.";
+  $("soloScore").classList.add("hidden");
+  $("onlineScore").classList.remove("hidden");
+
+  let html = "";
+  R.cats.forEach((cat, ci) => {
+    html += `<div class="ocat"><div class="ocat-name">${esc(cat)}</div>`;
+    members.forEach(([uid, m]) => {
+      const a = sc.answers?.[uid]?.[ci] || "";
+      const mark = sc.marks?.[uid]?.[ci] ?? (!!a.trim() && startsOk(a, R.letter));
+      const pts = autoPoints(a, R.letter, mark, allit);
+      const noAns = !a.trim();
+      html += `<div class="oans-row">
+        <span class="oans-who">${esc(m.name)}</span>
+        <span class="oans-w ${noAns?"empty":""} ${!mark&&!noAns?" dup":""}">${noAns?"—":esc(a)}</span>
+        ${!noAns?`<button class="tog ${mark?"ok on":"bad on"}" data-uid="${uid}" data-ci="${ci}" type="button">${mark?"✓":"✗"}</button>`:""}
+        <span class="oans-pts">${pts}</span>
+      </div>`;
+    });
+    bots.forEach((bname, bi) => {
+      const a = sc.botAnswers?.[bi]?.[ci] || "";
+      const mark = sc.botMarks?.[bi]?.[ci] ?? false;
+      const pts = autoPoints(a, R.letter, mark, allit);
+      if (!a.trim()) return;
+      html += `<div class="oans-row"><span class="oans-who bot">${esc(bname)}</span><span class="oans-w ${!mark?"dup":""}">${esc(a)}</span><span class="oans-pts">${pts}</span></div>`;
+    });
+    html += `</div>`;
+  });
+  $("opad").innerHTML = html;
+
+  $("onlineNext").classList.toggle("hidden", !O.isHost);
+  $("onlineNext").textContent = ri + 1 < totalRounds ? "Finalize round" : "Finalize & see standings";
+  show("score");
+  window.scrollTo(0, 0);
+}
+
+async function toggleMark(uid, ci) {
+  if (!liveRoom?.scoring) return;
+  const current = liveRoom.scoring.marks?.[uid]?.[ci] ?? false;
+  await updateDoc(doc(fbDb, "rooms", O.roomId), { [`scoring.marks.${uid}.${ci}`]: !current }).catch(console.error);
+}
+
+async function hostFinalizeRound() {
+  if (!O.isHost || !liveRoom?.scoring) return;
+  const room = liveRoom;
+  const ri = room.roundIdx || 0;
+  const R = O.roundPlan[ri];
+  const sc = room.scoring;
+  const uids = Object.keys(room.members || {});
+  const bots = room.botNames || [];
+  const allit = room.config?.allit || false;
+
+  const roundScores = {};
+  uids.forEach(uid => {
+    const ans = sc.answers?.[uid] || [];
+    const marks = sc.marks?.[uid] || [];
+    roundScores[uid] = ans.reduce((sum, a, ci) => sum + autoPoints(a, R.letter, marks[ci] ?? false, allit), 0);
+  });
+  const botScores = bots.map((_, bi) => {
+    const ans = sc.botAnswers?.[bi] || [];
+    const marks = sc.botMarks?.[bi] || [];
+    return ans.reduce((sum, a, ci) => sum + autoPoints(a, R.letter, marks[ci] ?? false, allit), 0);
+  });
+
+  const nextRi = ri + 1;
+  const totalRounds = room.config?.rounds || 3;
+  await updateDoc(doc(fbDb, "rooms", O.roomId), {
+    phase: nextRi < totalRounds ? "ready" : "final",
+    roundIdx: nextRi,
+    scoring: null, round: null,
+    [`roundHistory.${ri}`]: { ...roundScores, bots: botScores }
+  });
+  currentOnlineRoundIdx = -1;
+}
+
+function renderOnlineFinal(room) {
+  const history = room.roundHistory || {};
+  const members = Object.entries(room.members || {});
+  const bots = room.botNames || [];
+  const roundCount = Object.keys(history).length;
+
+  const totals = {};
+  members.forEach(([uid]) => totals[uid] = 0);
+  const botTotals = bots.map(() => 0);
+  for (let ri = 0; ri < roundCount; ri++) {
+    const h = history[ri] || {};
+    members.forEach(([uid]) => totals[uid] = (totals[uid] || 0) + (h[uid] || 0));
+    (h.bots || []).forEach((s, bi) => botTotals[bi] = (botTotals[bi] || 0) + s);
+  }
+  const myTotal = totals[myUid] || 0;
+  const letters = O.roundPlan ? O.roundPlan.slice(0, roundCount).map(r => r.letter) : Array.from({length: roundCount}, (_, i) => `R${i+1}`);
+  const allPpl = [
+    ...members.map(([uid, m]) => ({ name: m.name, total: totals[uid]||0, rounds: Array.from({length:roundCount}, (_, ri) => (history[ri]?.[uid]||0)), isMe: uid===myUid })),
+    ...bots.map((bname, bi) => ({ name: bname, total: botTotals[bi]||0, rounds: Array.from({length:roundCount}, (_, ri) => (history[ri]?.bots?.[bi]||0)), isMe: false }))
+  ].sort((a, b) => b.total - a.total);
+
+  $("fHead").innerHTML = `<tr><th>Player</th>${letters.map(l => `<th class="n">${esc(l)}</th>`).join("")}<th class="n">Total</th></tr>`;
+  $("fRows").innerHTML = allPpl.map(p => `<tr${p.isMe?" style='font-weight:700'":""}><td>${esc(p.name)}</td>${p.rounds.map(x=>`<td class="n">${x}</td>`).join("")}<td class="n"><b>${p.total}</b></td></tr>`).join("");
+  $("fTotal").textContent = myTotal;
+  const top = allPpl[0];
+  $("fName").textContent = top.isMe ? "You win!" : `${esc(top.name)} wins`;
+  $("meta").innerHTML = `${esc(room.members?.[myUid]?.name||"")} <b>${myTotal}</b>`;
+  show("final");
+}
+
+async function leaveRoom() {
+  clearInterval(tick);
+  currentOnlineRoundIdx = -1;
+  if (O?.unsub) O.unsub();
+  if (myUid && O?.roomId) updateDoc(doc(fbDb, "rooms", O.roomId), { [`members.${myUid}.online`]: false }).catch(() => {});
+  O = null; liveRoom = null; S = null;
+  toSetup();
+}
+
+function showErr(msg) { $("setupErr").textContent = msg; $("setupErr").classList.remove("hidden"); }
+function clearErr() { $("setupErr").classList.add("hidden"); }
+function syncLobbyMine() {
+  const on = $("lCatsrc").value === "mine";
+  $("lMineBox").classList.toggle("hidden", !on);
+  if (!on) return;
+  const n = parseMine($("lMine").value).length;
+  $("lMineHint").textContent = n < PER ? `${n} categories — need at least 12.` : `${Math.floor(n/PER)} list${n>=24?"s":""} ready.`;
+}
+
+// ── SETUP ─────────────────────────────────────────────────────────────────────
+function toSetup() {
+  clearInterval(tick); S = null; $("meta").innerHTML = "";
+  show("setup"); clearErr();
+  try {
+    const p = JSON.parse(localStorage.getItem("sc-prefs") || "{}");
+    if (p.name) $("myName").value = p.name;
+    if (p.soloName) $("soloName").value = p.soloName;
+    if (p.soloSecs) $("soloSecs").value = p.soloSecs;
+    if (p.soloRounds) $("soloRounds").value = p.soloRounds;
+    $("allit").checked = !!p.allit;
+    if (p.nbots) $("nbots").value = p.nbots;
+    if (p.skill != null) $("skill").value = p.skill;
+    if (p.soloCatsrc) $("soloCatsrc").value = p.soloCatsrc;
+    if (p.mode) $("mode").value = p.mode;
+  } catch(e) {}
+  try { $("soloMine").value = localStorage.getItem("sc-mine") || ""; } catch(e) {}
+  syncModeUI(); syncSoloMine();
+  // Check ?room= param for invite links
+  const roomParam = new URLSearchParams(window.location.search).get("room");
+  if (roomParam) {
+    $("joinCode").value = roomParam.toUpperCase();
+    $("joinBox").classList.remove("hidden");
+    $("toggleJoinBtn").textContent = "Back";
+    $("mode").value = "online";
+    syncModeUI();
+  }
+}
+
+function syncModeUI() {
+  const online = $("mode").value === "online";
+  $("onlineOpts").classList.toggle("hidden", !online);
+  $("soloOpts").classList.toggle("hidden", online);
+}
+function syncSoloMine() {
+  const on = $("soloCatsrc").value === "mine";
+  $("soloMineBox").classList.toggle("hidden", !on);
+  if (!on) return;
+  const n = parseMine($("soloMine").value).length;
+  $("soloMineHint").textContent = n < PER ? `${n} categories — need at least 12.` : `${Math.floor(n/PER)} list${n>=24?"s":""} ready.`;
+}
+
+// ── EVENT LISTENERS ───────────────────────────────────────────────────────────
+$("mode").onchange = syncModeUI;
+$("toggleJoinBtn").onclick = () => {
+  const showing = !$("joinBox").classList.contains("hidden");
+  $("joinBox").classList.toggle("hidden", showing);
+  $("toggleJoinBtn").textContent = showing ? "Join a room" : "Back";
+};
+$("createBtn").onclick = () => {
+  createRoom();
+  try { const p = JSON.parse(localStorage.getItem("sc-prefs")||"{}"); p.name=$("myName").value.trim(); p.mode="online"; localStorage.setItem("sc-prefs",JSON.stringify(p)); } catch(e){}
+};
+$("joinBtn").onclick = () => {
+  joinRoom();
+  try { const p = JSON.parse(localStorage.getItem("sc-prefs")||"{}"); p.name=$("myName").value.trim(); p.mode="online"; localStorage.setItem("sc-prefs",JSON.stringify(p)); } catch(e){}
+};
+$("joinCode").oninput = () => { $("joinCode").value = $("joinCode").value.toUpperCase(); };
+
+// Lobby host settings → push to Firestore
+function pushConfig(field, val) { if (O?.isHost && O?.roomId) updateDoc(doc(fbDb,"rooms",O.roomId),{[field]:val}).catch(()=>{}); }
+$("lRounds").onchange = () => pushConfig("config.rounds", +$("lRounds").value);
+$("lSecs").onchange = () => pushConfig("config.secs", +$("lSecs").value);
+$("lAllit").onchange = () => pushConfig("config.allit", $("lAllit").checked);
+$("lCatsrc").onchange = () => { syncLobbyMine(); pushConfig("config.catsrc", $("lCatsrc").value); };
+$("lMine").oninput = () => { syncLobbyMine(); pushConfig("config.mine", $("lMine").value); };
+$("lBots").onchange = () => pushConfig("numBots", +$("lBots").value);
+$("lSkill").onchange = () => pushConfig("botSkill", +$("lSkill").value);
+$("startGameBtn").onclick = hostStartGame;
+$("lobbyLeaveBtn").onclick = leaveRoom;
+$("guestLeaveBtn").onclick = leaveRoom;
+$("copyBtn").onclick = () => {
+  const link = window.location.origin + window.location.pathname + "?room=" + (O?.roomId || "");
+  navigator.clipboard?.writeText(link)
+    .then(() => { $("copyBtn").textContent = "Copied!"; setTimeout(() => $("copyBtn").textContent = "Copy invite link", 2000); })
+    .catch(() => { $("inviteBox").classList.toggle("hidden"); });
+};
+
+// Ready
+$("roll").onclick = () => {
+  if (O?.roomId) hostRoll();
+  else soloRoll();
+};
+$("quit1").onclick = () => {
+  if (O?.roomId) leaveRoom();
+  else soloToFinal();
+};
+
+// Play
+$("pad").addEventListener("input", e => {
+  const i = e.target.dataset.i;
+  if (i == null) return;
+  if (O?.roomId) {
+    clearTimeout(answerSaveTimer);
+    const ri = liveRoom?.roundIdx || 0;
+    answerSaveTimer = setTimeout(() => saveAnswersNow(ri), 600);
+  } else if (S) {
+    cur().answers[+i] = e.target.value; saveS();
+  }
+});
+$("pad").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); const n = $("a" + (+e.target.dataset.i + 1)); n ? n.focus() : e.target.blur(); }
+});
+$("pause").onclick = () => {
+  if (!S) return;
+  if (S.paused) { S.paused = false; S.endAt = Date.now() + S.left * 1000; $("pause").textContent = "Pause"; }
+  else { S.paused = true; S.left = (S.endAt - Date.now()) / 1000; $("pause").textContent = "Resume"; }
+  saveS();
+};
+$("stop").onclick = () => {
+  beep(440, .2);
+  if (O?.roomId) onlineTimerExpired();
+  else soloToScore();
+};
+
+// Score — online mark toggle
+$("opad").addEventListener("click", e => {
+  const btn = e.target.closest(".tog");
+  if (btn) toggleMark(btn.dataset.uid, +btn.dataset.ci);
+});
+// Score — solo toggles
+$("spad").addEventListener("click", e => {
+  const b = e.target.closest(".tog"); if (!b) return;
+  cur().marks[+b.dataset.i] = b.dataset.v === "1"; renderSoloScore();
+});
+$("soloNext").onclick = () => { if (S.idx + 1 < S.rounds.length) { S.idx++; soloToReady(); } else soloToFinal(); };
+$("onlineNext").onclick = hostFinalizeRound;
+$("onlineLeave").onclick = leaveRoom;
+$("again").onclick = () => { if (O?.roomId) leaveRoom(); else toSetup(); };
+
+// Solo start
+$("soloCatsrc").onchange = syncSoloMine;
+$("soloMine").oninput = () => { syncSoloMine(); try { localStorage.setItem("sc-mine", $("soloMine").value); } catch(e) {} };
+$("soloStart").onclick = () => {
+  const code = newCode() + Date.now() % 1000;
+  const rounds = +$("soloRounds").value, secs = +$("soloSecs").value;
+  const name = $("soloName").value.trim(), allit = $("allit").checked;
+  const nbots = +$("nbots").value, skill = +$("skill").value;
+  try { const p = JSON.parse(localStorage.getItem("sc-prefs")||"{}"); Object.assign(p,{soloName:name,soloSecs:secs,soloRounds:rounds,allit,nbots,skill,soloCatsrc:$("soloCatsrc").value,mode:"solo"}); localStorage.setItem("sc-prefs",JSON.stringify(p)); } catch(e) {}
+  const mine = $("soloCatsrc").value === "mine" ? parseMine($("soloMine").value) : null;
+  const roundPlan = plan(code, rounds, mine);
+  const botList = shuffle(BOT_NAMES, rng("BN|" + code)).slice(0, nbots);
+  S = { code, secs, name, allit, bots: botList, skill, idx: 0,
+    rounds: roundPlan.map(r => ({ ...r, answers: Array(r.cats.length).fill(""), marks: null, points: 0, bots: null, botPts: null })),
+    phase: "ready", paused: false, endAt: 0, left: 0, lastBeep: 0 };
+  beep(600, .08); soloToReady();
+};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+const prev = loadS();
+if (prev && prev.rounds && !prev.online) {
+  S = prev;
+  if (S.phase === "play") {
+    renderPad(cur().cats, cur().letter, cur().answers);
+    $("roundLbl").textContent = `Round ${S.idx + 1} of ${S.rounds.length}`;
+    show("stage", "play"); $("pause").textContent = S.paused ? "Resume" : "Pause";
+    runClock(S.endAt, S.secs);
+  } else if (S.phase === "score") { renderSoloScore(); show("score"); }
+  else if (S.phase === "final") soloToFinal();
+  else soloToReady();
+} else {
+  toSetup();
+}
+</script>
+</body>
+</html>
